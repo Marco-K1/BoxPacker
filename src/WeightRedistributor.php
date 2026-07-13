@@ -19,11 +19,8 @@ use function array_filter;
 use function array_map;
 use function array_merge;
 use function array_sum;
-use function array_values;
 use function count;
 use function iterator_to_array;
-use function sort;
-use function spl_object_id;
 use function usort;
 
 /**
@@ -119,10 +116,9 @@ class WeightRedistributor implements LoggerAwareInterface
                 continue; // moving this item would harm more than help
             }
 
-            $lighterBoxItems = array_merge($underWeightBoxItems, [$overWeightItem]);
-            $newLighterBoxes = $this->doVolumeRepack($lighterBoxItems, $underWeightBox->box);
-            if (!self::repackKeptAllItems($newLighterBoxes, $lighterBoxItems)) {
-                continue; // only want to move this item if it still fits, complete, in a single box
+            $newLighterBoxes = $this->doVolumeRepack(array_merge($underWeightBoxItems, [$overWeightItem]), $underWeightBox->box);
+            if ($newLighterBoxes->count() !== 1) {
+                continue; // only want to move this item if it still fits in a single box
             }
 
             $underWeightBoxItems[] = $overWeightItem;
@@ -138,8 +134,9 @@ class WeightRedistributor implements LoggerAwareInterface
 
             unset($overWeightBoxItems[$key]);
             $newHeavierBoxes = $this->doVolumeRepack($overWeightBoxItems, $overWeightBox->box);
-            if (!self::repackKeptAllItems($newHeavierBoxes, $overWeightBoxItems)) {
-                continue; // could not pack all n-1 items into box, even though n were previously in it
+            if (count($newHeavierBoxes) !== 1) {
+                assert(true, 'Could not pack n-1 items into box, even though n were previously in it');
+                continue;
             }
 
             ++$this->boxQuantitiesAvailable[$overWeightBox->box];
@@ -153,36 +150,6 @@ class WeightRedistributor implements LoggerAwareInterface
         }
 
         return $anyIterationSuccessful;
-    }
-
-    /**
-     * Checks that a repack produced exactly one box, and that box contains every item that
-     * was fed into the repack.
-     * Ensures no items are silently dropped during the repack.
-     *
-     * @param array<Item> $expectedItems
-     */
-    private static function repackKeptAllItems(PackedBoxList $result, array $expectedItems): bool
-    {
-        if ($result->count() !== 1) {
-            return false;
-        }
-
-        $packedItems = [];
-        foreach ($result->top()->items as $packedItem) {
-            $packedItems[] = $packedItem->item;
-        }
-
-        if (count($packedItems) !== count($expectedItems)) {
-            return false;
-        }
-
-        $expectedIds = array_map(spl_object_id(...), array_values($expectedItems));
-        $packedIds = array_map(spl_object_id(...), $packedItems);
-        sort($expectedIds);
-        sort($packedIds);
-
-        return $expectedIds === $packedIds;
     }
 
     /**

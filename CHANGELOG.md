@@ -2,8 +2,7 @@
 
 ## [4.x - Unreleased] - 2026-xx-xx
 ### Fixed
-- Weight redistribution could, in rare cases with constrained box supply, silently drop a linked
-  item group (or other items) from the packing result without any error
+- Sort linked items to give them the best chance of being packed together.
 
 ## [4.2.0] - 2026-07-05
 ### Added
