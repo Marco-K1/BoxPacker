@@ -81,9 +81,25 @@ unpackable — the same way it handles any individual item that is too large to 
 Weight redistribution
 ---------------------
 
-Linked groups are preserved during the automatic :doc:`weight-distribution` pass. The redistributor skips all linked
-group members entirely — they are never moved between boxes during weight balancing. This ensures group integrity is
-always maintained at the cost of potentially less optimal weight distribution.
+Linked groups are preserved during the automatic :doc:`weight-distribution` pass. Individual linked group members are
+never selected to be moved between boxes during weight balancing. In addition, if moving some *other*, non-linked item
+would require repacking a box that already contains a complete linked group, and that repack would no longer have room
+for the whole group, the redistributor detects this and abandons that particular move rather than allow the group to be
+split or lost. This ensures group integrity — and, just as importantly, that no items are ever silently dropped from
+the result — is always maintained, at the cost of potentially less optimal weight distribution.
+
+Item sort order
+----------------
+
+The default ``ItemSorter`` (see :doc:`sortation`) sorts items so that members of the same linked group are placed
+consecutively next to each other. This gives the packer the best chance of placing an entire group together while a
+box still has room, before other items are considered for the remaining space. Non-linked items are sorted ahead of
+any linked group.
+
+If you supply your own ``ItemSorter`` (or a pre-sorted ``ItemList``) and also use ``LinkedItem``, you should keep
+members of the same group adjacent in your own ordering — otherwise the packer is more likely to have to defer or
+exclude groups that would otherwise have fit, simply because their members were not offered to the layer packer
+together.
 
 Invalid group identifiers
 --------------------------
