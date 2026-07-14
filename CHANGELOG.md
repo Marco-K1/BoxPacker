@@ -1,6 +1,8 @@
 # Changelog
 
 ## [4.x - Unreleased] - 2026-xx-xx
+### Fixed
+- In some rare cases WeightRedistributor could silently drop items, due to the internal packer having `throwOnUnpackableItem` set to false.
 
 ## [4.2.0] - 2026-07-05
 ### Added

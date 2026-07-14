@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace DVDoug\BoxPacker;
 
 use DVDoug\BoxPacker\Test\ConstrainedPlacementNoStackingTestItem;
+use DVDoug\BoxPacker\Test\LimitedSupplyTestBox;
 use DVDoug\BoxPacker\Test\TestBox;
 use DVDoug\BoxPacker\Test\TestItem;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -66,5 +67,27 @@ class WeightRedistributorTest extends TestCase
         $packedBoxes = $packer->pack();
 
         self::assertEquals(0, $packedBoxes->getWeightVariance());
+    }
+
+    /**
+     * Test to ensure no items are silently dropped during weight redistribution.
+     */
+    public function testWeightRedistributionDoesNotSilentlyDropItems(): void
+    {
+        $packer = new Packer();
+        $packer->addBox(new LimitedSupplyTestBox('Box', 32, 32, 32, 0, 32, 32, 32, 68, 2));
+
+        foreach ([5, 18, 2, 10, 3, 13, 6, 17, 2, 7, 4, 18] as $i => $weight) {
+            $packer->addItem(new TestItem('Item ' . $i, 12, 12, 12, $weight, Rotation::BestFit));
+        }
+
+        $packedBoxes = $packer->pack();
+
+        $packedItemCount = 0;
+        foreach ($packedBoxes as $packedBox) {
+            $packedItemCount += $packedBox->items->count();
+        }
+
+        self::assertSame(12, $packedItemCount + $packer->getUnpackedItems()->count(), 'No items should be lost during weight redistribution');
     }
 }
