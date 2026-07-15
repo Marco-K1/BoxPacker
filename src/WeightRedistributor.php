@@ -118,7 +118,7 @@ class WeightRedistributor implements LoggerAwareInterface
             }
 
             $packableItems = array_merge($underWeightBoxItems, [$overWeightItem]);
-            $newLighterBoxes = $this->doVolumeRepack(array_merge($underWeightBoxItems, [$overWeightItem]), $underWeightBox->box);
+            $newLighterBoxes = $this->doVolumeRepack($packableItems, $underWeightBox->box);
             if ($this->isEverythingPacked($newLighterBoxes, $packableItems) === false) {
                 continue; // only want to move this item if it still fits in a single box
             }
