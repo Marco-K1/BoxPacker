@@ -1,6 +1,10 @@
 # Changelog
 
 ## [4.x - Unreleased] - 2026-xx-xx
+### Fixed
+- In some rare cases `WeightRedistributor` would silently drop items when packing using `LimitedSupplyBox` due to the fact the internal packer has `throwOnUnpackableItem` set to false. \
+    This would result in a repack being considered successful because only one box was packed, however in reality there were no more boxes so the one packed box got returned incomplete causing a false positive.
+
 
 ## [4.2.0] - 2026-07-05
 ### Added
