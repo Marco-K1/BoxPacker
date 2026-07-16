@@ -19,6 +19,7 @@ use function array_filter;
 use function array_map;
 use function array_merge;
 use function array_sum;
+use function assert;
 use function count;
 use function iterator_to_array;
 use function usort;
